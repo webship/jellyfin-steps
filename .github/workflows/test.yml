@@ -64,11 +64,11 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      # The passwords of the demo's admin and of the accounts the suite makes are made for this run only, masked in the
-      # log and never written to a file of the repository.
-      - name: Passwords of the run
+      # The password of the demo's admin is made for this run only, masked in the log and never written to a file of the
+      # repository. (The accounts the suite makes get theirs in memory, at the run.)
+      - name: The admin's password of the run
         run: |
-          for name in JELLYFIN_ADMIN_PASSWORD JELLYFIN_VIEWER_PASSWORD; do
+          for name in JELLYFIN_ADMIN_PASSWORD; do
             secret="$(openssl rand -hex 24)"
             echo "::add-mask::${secret}"
             echo "${name}=${secret}" >> "$GITHUB_ENV"
@@ -92,9 +92,10 @@ jobs:
       - name: Run the assertions that must fail
         run: npm run test:must-fail
 
+      # The server logs the sessions' tokens it ends (32 hex digits): masked here.
       - name: The demo's logs
         if: failure()
-        run: docker logs --tail 150 "jellyfin-steps-${LINE//./-}" || true
+        run: docker logs --tail 150 "jellyfin-steps-${LINE//./-}" 2>&1 | sed -E 's/[0-9a-fA-F]{32}/…/g' || true
 
       - name: Upload test report
         if: always()
