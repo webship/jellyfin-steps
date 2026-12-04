@@ -1,0 +1,71 @@
+{
+  "name": "@webship-js/jellyfin-steps",
+  "version": "2.0.0",
+  "description": "Cucumber step definitions for the Jellyfin media server, a plugin for webship-js (Playwright and Cucumber): steps that sign in as the admin or as an account a scenario makes, find libraries, open movies and albums, play a video and a track and check they really play, search, keep favorites, make API keys and read the server's answers and refusals, and check the server fetches no metadata from the internet and sends no request outside its address, every password, token and key kept out of messages, failures and reports.",
+  "main": "tests/step-definitions/jellyfin-support.js",
+  "files": [
+    "tests/step-definitions/",
+    "tests/features/",
+    "demo/",
+    "assets/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "cucumber-js --config cucumber.js",
+    "test:dry": "cucumber-js --config cucumber.js --dry-run",
+    "test:examples": "node tests/check-examples.js",
+    "test:paths": "node tests/check-paths.js",
+    "test:must-fail": "node tests/check-must-fail.js",
+    "test:chromium": "BROWSER=chromium cucumber-js --config cucumber.js",
+    "test:firefox": "BROWSER=firefox cucumber-js --config cucumber.js",
+    "test:webkit": "BROWSER=webkit cucumber-js --config cucumber.js",
+    "test:headed": "HEADLESS=false cucumber-js --config cucumber.js",
+    "generate-reports": "generate-reports",
+    "test:fast": "SLOW_MO=0 cucumber-js --config cucumber.js",
+    "demo:build": "bash .github/scripts/build-demo.sh",
+    "demo:remove": "bash .github/scripts/remove-demo.sh"
+  },
+  "keywords": [
+    "webship-js",
+    "jellyfin",
+    "media-server",
+    "streaming",
+    "video",
+    "music",
+    "api-keys",
+    "cucumber",
+    "cucumber-js",
+    "playwright",
+    "bdd",
+    "testing",
+    "e2e",
+    "gherkin"
+  ],
+  "author": "Webship.co",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webship/jellyfin-steps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webship/jellyfin-steps/issues"
+  },
+  "homepage": "https://github.com/webship/jellyfin-steps#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">= 24.0"
+  },
+  "peerDependencies": {
+    "webship-js": "^2.0.20"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.0",
+    "webship-js": "^2.0.20"
+  },
+  "overrides": {
+    "@cucumber/cucumber": "^12"
+  }
+}
