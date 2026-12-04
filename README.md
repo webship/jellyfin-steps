@@ -211,10 +211,11 @@ its own at a few moments, and each step allows only its moment's, then counts th
 - from the first item page a scenario opens to its end (10.11): the 404 of `<address>/web/null`, the artwork of an item
   that has none (the demo's album), which the web client asks for as the page draws and again as it redraws;
 - from signing in to the scenario's end (10.11): the home page's own "TypeError: this.getItemsHtml is not a
-  function", now and then as its sections load, and "Failed to execute 'showNotification' on
+  function", now and then as its sections load;
+- while the admin is signed in (10.11), step by step: "Failed to execute 'showNotification' on
   'ServiceWorkerRegistration': No notification permission has been granted for this origin.", the server's notices to
-  a signed-in admin (an API key made, say) that the web client shows through its service worker, which the browser of a
-  run has no permission for.
+  an admin (an API key made, say) that the web client shows through its service worker, which the browser of a run has
+  no permission for. A step that begins or ends with another account signed in, or none, does not allow it.
 
 The last ones come late, after the step that caused them: the pack allows them after each step and once more at the
 scenario's end, after its own cleanup, before webship-js reports the browser's errors. Any other browser error, or one

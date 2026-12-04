@@ -13,7 +13,7 @@
 // account lives in memory for that scenario, and the account is deleted at its end.
 
 const crypto = require('crypto');
-const { Before, After, AfterStep } = require('@cucumber/cucumber');
+const { Before, After, BeforeStep, AfterStep } = require('@cucumber/cucumber');
 // Playwright as webship-js has it (the pack adds no copy of its own).
 const { request: playwrightRequest } = require(require.resolve('playwright', { paths: [require.resolve('webship-js/package.json')] }));
 const webship = require('webship-js/tests/step-definitions/webship');
@@ -164,8 +164,7 @@ function redactErrors(world) {
 /**
  * The web client's own errors that come late, after the step that caused them (10.11), allowed from that step to the
  * scenario's end only: the artwork of an item that has none ("<address>/web/null", 404) once an item's page opened (an
- * album of the demo has no artwork), and, once signed in, the home page's "this.getItemsHtml is not a function" and the
- * web client's notices it cannot show without the browser's permission ("showNotification").
+ * album of the demo has no artwork), and, once signed in, the home page's "this.getItemsHtml is not a function".
  */
 function allowLateErrors(world) {
   const origin = escape(new URL(base(world)).origin);
@@ -173,20 +172,32 @@ function allowLateErrors(world) {
     allowErrors(world, world.jfItemSince, [new RegExp(`^Failed to load resource: the server responded with a status of 404 \\([^)]*\\) @ ${origin}/web/null$`)], 'after an item page');
   }
   if (world.jfHomeSince !== null && world.jfHomeSince !== undefined) {
-    allowErrors(world, world.jfHomeSince, [
-      /^TypeError: this\.getItemsHtml is not a function/,
-      // The server's notices to a signed-in admin (a key made, say), shown through the web client's service worker: the
-      // browser of a run grants no notifications.
-      /^Failed to execute 'showNotification' on 'ServiceWorkerRegistration': No notification permission has been granted for this origin\.$/,
-    ], 'after signing in');
+    allowErrors(world, world.jfHomeSince, [/^TypeError: this\.getItemsHtml is not a function/], 'after signing in');
   }
 }
 
 // After each step (before any hook at the scenario's end, where webship-js reports them), the browser's errors hold no
 // secret, and the late errors are allowed.
+// The server's notices to a signed-in admin (an API key made, say), which the web client (10.11) shows through its
+// service worker: the browser of a run grants no notifications, so each is a page error of its own. Allowed only for a
+// step that began or ended with the admin signed in, from that step's start, and counted in the report.
+const ADMIN_NOTICE = /^Failed to execute 'showNotification' on 'ServiceWorkerRegistration': No notification permission has been granted for this origin\.$/;
+
+function allowAdminNotices(world) {
+  if (world.jfAdminAtStepStart || world.jfSignedIn === settings(world).adminUser) {
+    allowErrors(world, world.jfStepSince || 0, [ADMIN_NOTICE], 'the admin\'s notices');
+  }
+}
+
+BeforeStep(function () {
+  this.jfStepSince = (this._jsErrors || []).length;
+  this.jfAdminAtStepStart = this.jfSignedIn === settings(this).adminUser;
+});
+
 AfterStep(function () {
   redactErrors(this);
   allowLateErrors(this);
+  allowAdminNotices(this);
 });
 
 // The requests the page sends (for the check that it sends none outside the site), and what the scenario does.
@@ -202,6 +213,8 @@ Before(function () {
   this.jfSignedIn = null;
   this.jfItemSince = null;
   this.jfHomeSince = null;
+  this.jfStepSince = 0;
+  this.jfAdminAtStepStart = false;
   const page = this.page;
   if (page) page.on('request', (r) => { this.jfRequests.push(r.url()); });
 });
@@ -210,9 +223,6 @@ Before(function () {
 // browser errors its steps allowed are counted in the report.
 After(async function () {
   redactErrors(this);
-  if (this.jfAllowed && this.jfAllowed.length && typeof this.attach === 'function') {
-    await this.attach(`Browser errors the steps allowed, at their moments: ${this.jfAllowed.join('; ')}`, 'text/plain');
-  }
   if (!settings(this).adminPassword) return;
   try {
     for (const f of this.jfFavorites || []) await api(this, 'DELETE', `/UserFavoriteItems/${f.item}?userId=${f.user}`).catch(() => {});
@@ -225,10 +235,16 @@ After(async function () {
   } catch (e) { /* the server is gone (the @unreachable runs): nothing to undo */ }
   if (this.jfRequest) await this.jfRequest.dispose().catch(() => {});
   this.jfRequest = null;
-  // Last, once the cleanup's requests are done (the page went on meanwhile): its late errors allowed, its secrets out.
+  // Last, once the cleanup's requests are done (the page went on meanwhile): its late errors allowed (the admin's notices
+  // while the admin is still signed in), its secrets out.
   if (this.page) await this.page.waitForTimeout(300).catch(() => {});
   allowLateErrors(this);
+  if (this.jfSignedIn === settings(this).adminUser) allowErrors(this, this.jfStepSince || 0, [ADMIN_NOTICE], 'the admin\'s notices');
   redactErrors(this);
+  // Counted in the report: every error a step or this hook allowed, at its moment.
+  if (this.jfAllowed && this.jfAllowed.length && typeof this.attach === 'function') {
+    await this.attach(`Browser errors the steps allowed, at their moments: ${this.jfAllowed.join('; ')}`, 'text/plain');
+  }
 });
 
 module.exports = { WAIT, CLIENT, redactErrors, allowLateErrors, settings, adminPassword, base, hide, send, adminToken, api, findItem, findUser, newPassword, escape, allowErrors, failure, friendly };
