@@ -164,7 +164,8 @@ function redactErrors(world) {
 /**
  * The web client's own errors that come late, after the step that caused them (10.11), allowed from that step to the
  * scenario's end only: the artwork of an item that has none ("<address>/web/null", 404) once an item's page opened (an
- * album of the demo has no artwork), and the home page's "this.getItemsHtml is not a function" once it was shown.
+ * album of the demo has no artwork), and, once signed in, the home page's "this.getItemsHtml is not a function" and the
+ * web client's notices it cannot show without the browser's permission ("showNotification").
  */
 function allowLateErrors(world) {
   const origin = escape(new URL(base(world)).origin);
@@ -172,7 +173,12 @@ function allowLateErrors(world) {
     allowErrors(world, world.jfItemSince, [new RegExp(`^Failed to load resource: the server responded with a status of 404 \\([^)]*\\) @ ${origin}/web/null$`)], 'after an item page');
   }
   if (world.jfHomeSince !== null && world.jfHomeSince !== undefined) {
-    allowErrors(world, world.jfHomeSince, [/^TypeError: this\.getItemsHtml is not a function/], 'after the home page');
+    allowErrors(world, world.jfHomeSince, [
+      /^TypeError: this\.getItemsHtml is not a function/,
+      // The server's notices to a signed-in admin (a key made, say), shown through the web client's service worker: the
+      // browser of a run grants no notifications.
+      /^Failed to execute 'showNotification' on 'ServiceWorkerRegistration': No notification permission has been granted for this origin\.$/,
+    ], 'after signing in');
   }
 }
 

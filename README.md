@@ -210,10 +210,13 @@ its own at a few moments, and each step allows only its moment's, then counts th
 - signing out: the 401s of the page's requests still under way as the session ends, and the failure of its WebSocket;
 - from the first item page a scenario opens to its end (10.11): the 404 of `<address>/web/null`, the artwork of an item
   that has none (the demo's album), which the web client asks for as the page draws and again as it redraws;
-- from the first home page to the scenario's end (10.11): the home page's own "TypeError: this.getItemsHtml is not a
-  function", now and then as its sections load.
+- from signing in to the scenario's end (10.11): the home page's own "TypeError: this.getItemsHtml is not a
+  function", now and then as its sections load, and "Failed to execute 'showNotification' on
+  'ServiceWorkerRegistration': No notification permission has been granted for this origin.", the server's notices to
+  a signed-in admin (an API key made, say) that the web client shows through its service worker, which the browser of a
+  run has no permission for.
 
-The last two come late, after the step that caused them: the pack allows them after each step and once more at the
+The last ones come late, after the step that caused them: the pack allows them after each step and once more at the
 scenario's end, after its own cleanup, before webship-js reports the browser's errors. Any other browser error, or one
 of these outside its moment, fails the scenario.
 
