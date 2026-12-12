@@ -257,6 +257,10 @@ npx cucumber-js --dry-run
 
 CI, for each line (12.4 and 10.11.11), builds the demo and runs the suite twice and then the must-fail assertions.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT. The pack carries no code of Jellyfin: the demo pulls the official image at the run.
