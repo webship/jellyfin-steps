@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/jellyfin-steps",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Cucumber step definitions for the Jellyfin media server, a plugin for webship-js (Playwright and Cucumber): steps that sign in as the admin or as an account a scenario makes, find libraries, open movies and albums, play a video and a track and check they really play, search, keep favorites, make API keys and read the server's answers and refusals, and check the server fetches no metadata from the internet and sends no request outside its address, every password, token and key kept out of messages, failures and reports.",
   "main": "tests/step-definitions/jellyfin-support.js",
   "files": [
