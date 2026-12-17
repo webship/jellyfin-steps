@@ -1,5 +1,9 @@
 # jellyfin-steps
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/jellyfin-steps) · [GitHub](https://github.com/webship/jellyfin-steps) · [Issues](https://github.com/webship/jellyfin-steps/issues) · [Releases](https://github.com/webship/jellyfin-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/jellyfin-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 <p align="center"><img src="https://raw.githubusercontent.com/webship/jellyfin-steps/2.0.x/assets/logo.svg" alt="Jellyfin logo" width="96"></p>
 
 Cucumber step definitions for the Jellyfin media server, for [webship-js](https://webship.co/docs/webship-js/2.0.x),
@@ -34,7 +38,7 @@ No step phrase names the platform: a scenario reads `When I open the item "Websh
 ## Install
 
 ```bash
-npm install --save-dev @webship-js/jellyfin-steps
+npm install --save-dev webship-js @webship-js/jellyfin-steps
 ```
 
 List its step definitions in `cucumber.js`, after webship-js's own, and give it the admin's password from the
@@ -54,6 +58,8 @@ worldParameters: {
   },
 },
 ```
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-jellyfin`](https://webship.co/docs/webship-workspace/1.0.x/plugins/jellyfin) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-jellyfin#install).
 
 ## Quick start
 
@@ -130,6 +136,17 @@ against an address nothing answers. The check then scans their output, their JSO
 runs left (screenshots, videos, attachments) for the admin's password, a session token (`Token="…"`, `"AccessToken"`), a
 stream's key (`api_key=`, `ApiKey=`) and the client's header (`MediaBrowser Client=`), and fails on any trace or HAR
 file.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Jellyfin (the build makes them with its own tools).
+
+| User | Role in Jellyfin | What they can do |
+| --- | --- | --- |
+| `admin` | administrator | Server, libraries, users |
+| `viewer` | user (not administrator) | Plays allowed libraries |
+
+Roles as Jellyfin documents them: https://jellyfin.org/docs/general/server/users/adding-managing-users
 
 ## Settings
 
